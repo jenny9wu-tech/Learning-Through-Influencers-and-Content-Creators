@@ -1,0 +1,70 @@
+#include <stdio.h>
+
+int main() {
+    char waktuTidur[20];
+    char kegiatan[10][100];
+    int status[10] = {0};
+    int jumlah, i, selesai;
+    char jawaban;
+
+    printf("=== DIGITAL TO DO REMINDER ===\n");
+    printf("Selamat datang!\n\n");
+
+    printf("Masukkan waktu tidur yang direncanakan: ");
+    scanf("%s", waktuTidur);
+
+    printf("Masukkan jumlah kegiatan malam ini: ");
+    scanf("%d", &jumlah);
+
+    for (i = 0; i < jumlah; i++) {
+        printf("Kegiatan ke-%d: ", i + 1);
+        scanf(" %[^\n]", kegiatan[i]);
+    }
+
+    do {
+        selesai = 1;
+
+        printf("\n=== CHECKLIST KEGIATAN ===\n");
+
+        for (i = 0; i < jumlah; i++) {
+            if (status[i] == 0) {
+                printf("%d. %s\n", i + 1, kegiatan[i]);
+            } else {
+                printf("%d. %s [Selesai]\n", i + 1, kegiatan[i]);
+            }
+        }
+
+        for (i = 0; i < jumlah; i++) {
+            if (status[i] == 0) {
+                printf("\nApakah '%s' sudah selesai? (y/n): ",
+                       kegiatan[i]);
+                scanf(" %c", &jawaban);
+
+                if (jawaban == 'y' || jawaban == 'Y') {
+                    status[i] = 1;
+                }
+            }
+        }
+
+        printf("\n=== PENGINGAT ===\n");
+
+        for (i = 0; i < jumlah; i++) {
+            if (status[i] == 0) {
+                printf("- %s belum selesai!\n", kegiatan[i]);
+                selesai = 0;
+            }
+        }
+
+        if (selesai == 0) {
+            printf("\nSilakan selesaikan kegiatanmu terlebih dahulu.\n");
+        }
+
+    } while (selesai == 0);
+
+    printf("\nSemua kegiatan telah selesai!\n");
+    printf("Checklist selesai.\n");
+    printf("Saatnya beristirahat pada pukul %s.\n", waktuTidur);
+    printf("Selamat malam!\n");
+
+    return 0;
+}
