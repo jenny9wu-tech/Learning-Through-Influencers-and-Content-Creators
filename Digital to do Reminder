@@ -1,0 +1,325 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_USER 100
+#define MAX_KEGIATAN 50
+#define PANJANG_NAMA 100
+#define PANJANG_JAWABAN 10
+
+struct User {
+    char nama[PANJANG_NAMA];
+    int usia;
+    char gender[10];
+    int jawaban[3];
+    int totalSkor;
+};
+
+struct User dataUser[MAX_USER];
+int jumlahUser = 0;
+
+void inputTeks(char teks[], int ukuran)
+{
+    fgets(teks, ukuran, stdin);
+    teks[strcspn(teks, "\n")] = '\0';
+}
+
+int inputAngka()
+{
+    char baris[50];
+    int angka;
+
+    while (1) {
+        inputTeks(baris, 50);
+
+        if (sscanf(baris, "%d", &angka) == 1) {
+            return angka;
+        }
+
+        printf("Input harus berupa angka. Coba lagi: ");
+    }
+}
+
+int cariNama(char nama[])
+{
+    int i;
+
+    for (i = 0; i < jumlahUser; i++) {
+        if (strcmp(dataUser[i].nama, nama) == 0) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+void screening()
+{
+    struct User user;
+    int i;
+
+    if (jumlahUser >= MAX_USER) {
+        printf("\nKapasitas data sudah penuh.\n");
+        return;
+    }
+
+    printf("\n===== SCREENING SELF-REGULATION =====\n");
+
+    printf("Masukkan nama: ");
+    inputTeks(user.nama, PANJANG_NAMA);
+
+    if (strlen(user.nama) == 0) {
+        printf("Nama tidak boleh kosong.\n");
+        return;
+    }
+
+    if (cariNama(user.nama) != -1) {
+        printf("Nama sudah terdaftar. Gunakan nama lain.\n");
+        return;
+    }
+
+    do {
+        printf("Masukkan usia (1-100): ");
+        user.usia = inputAngka();
+
+        if (user.usia < 1 || user.usia > 100) {
+            printf("Usia harus antara 1 sampai 100.\n");
+        }
+    } while (user.usia < 1 || user.usia > 100);
+
+    do {
+        printf("Masukkan gender (female/male): ");
+        inputTeks(user.gender, 10);
+
+        if (strcmp(user.gender, "female") != 0 &&
+            strcmp(user.gender, "male") != 0) {
+            printf("Gender harus ditulis female atau male.\n");
+        }
+    } while (strcmp(user.gender, "female") != 0 &&
+             strcmp(user.gender, "male") != 0);
+
+    printf("\njawab pertanyaan berikut berdasarkan 1 bulan terakhir.\n");
+    printf("1 = tidak pernah, 2 = jarang, 3 = kadang kadang,\n");
+    printf("4 = sering, 5 = selalu\n\n");
+
+    printf("1. saya tetap menggunakan media sosial meskipun mengganggu\n");
+    printf("   tujuan atau kewajiban lain.\n");
+
+    printf("2. saya tetap menggunakan media sosial meskipun waktu saya\n");
+    printf("   menjadi kurang efektif.\n");
+
+    printf("3. saya tetap menggunakan media sosial sehingga menunda\n");
+    printf("   kegiatan lain yang perlu saya lakukan.\n");
+
+    user.totalSkor = 0;
+
+    for (i = 0; i < 3; i++) {
+        do {
+            printf("Jawaban pertanyaan %d (1-5): ", i + 1);
+            user.jawaban[i] = inputAngka();
+
+            if (user.jawaban[i] < 1 || user.jawaban[i] > 5) {
+                printf("Jawaban harus antara 1 sampai 5.\n");
+            }
+        } while (user.jawaban[i] < 1 || user.jawaban[i] > 5);
+
+        user.totalSkor = user.totalSkor + user.jawaban[i];
+    }
+
+    dataUser[jumlahUser] = user;
+    jumlahUser++;
+
+    printf("\nScreening selesai.\n");
+    printf("Total skor: %d dari 15\n", user.totalSkor);
+    printf("Semakin tinggi skor, semakin sering kesulitan mengendalikan\n");
+    printf("penggunaan media sosial dilaporkan.\n");
+}
+
+void digitalToDo()
+{
+    char waktuTidur[20];
+    char kegiatan[MAX_KEGIATAN][100];
+    int selesai[MAX_KEGIATAN] = {0};
+    int jumlahKegiatan, i, semuaSelesai;
+    char jawaban[PANJANG_JAWABAN];
+
+    printf("\n===== DIGITAL TO DO REMINDER =====\n");
+
+    printf("Masukkan rencana jam tidur (contoh 22:00): ");
+    inputTeks(waktuTidur, 20);
+
+    do {
+        printf("Masukkan jumlah kegiatan (1-%d): ", MAX_KEGIATAN);
+        jumlahKegiatan = inputAngka();
+
+        if (jumlahKegiatan < 1 || jumlahKegiatan > MAX_KEGIATAN) {
+            printf("Jumlah kegiatan tidak sesuai.\n");
+        }
+    } while (jumlahKegiatan < 1 || jumlahKegiatan > MAX_KEGIATAN);
+
+    for (i = 0; i < jumlahKegiatan; i++) {
+        printf("Masukkan kegiatan ke-%d: ", i + 1);
+        inputTeks(kegiatan[i], 100);
+    }
+
+    do {
+        semuaSelesai = 1;
+
+        printf("\n===== DAFTAR KEGIATAN =====\n");
+        for (i = 0; i < jumlahKegiatan; i++) {
+            if (selesai[i] == 1) {
+                printf("%d. [Selesai] %s\n", i + 1, kegiatan[i]);
+            } else {
+                printf("%d. [Belum selesai] %s\n", i + 1, kegiatan[i]);
+                semuaSelesai = 0;
+            }
+        }
+
+        if (semuaSelesai == 0) {
+            for (i = 0; i < jumlahKegiatan; i++) {
+                if (selesai[i] == 0) {
+                    printf("\nApakah kegiatan ini sudah selesai? (y/t)\n");
+                    printf("%s: ", kegiatan[i]);
+                    inputTeks(jawaban, PANJANG_JAWABAN);
+
+                    if (strcmp(jawaban, "y") == 0 ||
+                        strcmp(jawaban, "Y") == 0) {
+                        selesai[i] = 1;
+                    } else {
+                        printf("Pengingat: jangan lupa menyelesaikan kegiatan ini.\n");
+                    }
+                }
+            }
+        }
+
+    } while (semuaSelesai == 0);
+
+    printf("\nSemua kegiatan sudah selesai. Bagus!\n");
+    printf("Rencana jam tidur: %s\n", waktuTidur);
+    printf("Selamat beristirahat. Selamat malam!\n");
+}
+
+void urutkanData()
+{
+    int i, j, posisiTerkecil;
+    struct User sementara;
+
+    for (i = 0; i < jumlahUser - 1; i++) {
+        posisiTerkecil = i;
+
+        for (j = i + 1; j < jumlahUser; j++) {
+            if (strcmp(dataUser[j].nama,
+                       dataUser[posisiTerkecil].nama) < 0) {
+                posisiTerkecil = j;
+            }
+        }
+
+        sementara = dataUser[i];
+        dataUser[i] = dataUser[posisiTerkecil];
+        dataUser[posisiTerkecil] = sementara;
+    }
+}
+
+void viewData()
+{
+    int i;
+
+    printf("\n===== VIEW DATA =====\n");
+
+    if (jumlahUser == 0) {
+        printf("No Data\n");
+        return;
+    }
+
+    urutkanData();
+
+    for (i = 0; i < jumlahUser; i++) {
+        printf("\nNama       : %s\n", dataUser[i].nama);
+        printf("Usia       : %d\n", dataUser[i].usia);
+        printf("Gender     : %s\n", dataUser[i].gender);
+        printf("Jawaban    : %d, %d, %d\n",
+               dataUser[i].jawaban[0],
+               dataUser[i].jawaban[1],
+               dataUser[i].jawaban[2]);
+        printf("Total skor : %d dari 15\n", dataUser[i].totalSkor);
+    }
+}
+
+void exportData()
+{
+    char namaFile[100];
+    FILE *fp;
+    int i;
+
+    if (jumlahUser == 0) {
+        printf("\nBelum ada data untuk diekspor.\n");
+        return;
+    }
+
+    printf("\nMasukkan nama file (contoh hasil.csv): ");
+    inputTeks(namaFile, 100);
+
+    fp = fopen(namaFile, "w");
+
+    if (fp == NULL) {
+        printf("File tidak dapat dibuat.\n");
+        return;
+    }
+
+    fprintf(fp, "Nama,Usia,Gender,Jawaban 1,Jawaban 2,Jawaban 3,Total Skor\n");
+
+    for (i = 0; i < jumlahUser; i++) {
+        fprintf(fp, "\"%s\",%d,%s,%d,%d,%d,%d\n",
+                dataUser[i].nama,
+                dataUser[i].usia,
+                dataUser[i].gender,
+                dataUser[i].jawaban[0],
+                dataUser[i].jawaban[1],
+                dataUser[i].jawaban[2],
+                dataUser[i].totalSkor);
+    }
+
+    fclose(fp);
+    printf("Data berhasil disimpan ke %s\n", namaFile);
+}
+
+int main()
+{
+    int pilihan;
+
+    do {
+        printf("\n====================================\n");
+        printf("       DIGITAL TO DO REMINDER\n");
+        printf("====================================\n");
+        printf("1. Screening Self-Regulation\n");
+        printf("2. Digital To Do Reminder\n");
+        printf("3. View Data\n");
+        printf("4. Export Data (CSV)\n");
+        printf("5. Exit\n");
+        printf("Pilih menu: ");
+
+        pilihan = inputAngka();
+
+        switch (pilihan) {
+            case 1:
+                screening();
+                break;
+            case 2:
+                digitalToDo();
+                break;
+            case 3:
+                viewData();
+                break;
+            case 4:
+                exportData();
+                break;
+            case 5:
+                printf("Terima kasih telah menggunakan program ini.\n");
+                break;
+            default:
+                printf("Pilihan tidak tersedia. Coba lagi.\n");
+        }
+
+    } while (pilihan != 5);
+
+    return 0;
+}
