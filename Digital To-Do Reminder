@@ -18,7 +18,6 @@ int main(void) {
     printf("========================================\n");
     printf("Selamat datang! Mari siapkan kegiatan sebelum tidur.\n\n");
 
-    // Meminta waktu tidur yang direncanakan.
     printf("Masukkan rencana waktu tidur (contoh 22:00): ");
     if (fgets(waktuTidur, sizeof(waktuTidur), stdin) == NULL) {
         printf("Input waktu tidur tidak valid.\n");
@@ -26,16 +25,14 @@ int main(void) {
     }
     waktuTidur[strcspn(waktuTidur, "\n")] = '\0';
 
-    // Meminta jumlah kegiatan.
     printf("\nMasukkan jumlah kegiatan malam ini (1-%d): ", MAX_KEGIATAN);
     if (scanf("%d", &jumlahKegiatan) != 1 ||
         jumlahKegiatan < 1 || jumlahKegiatan > MAX_KEGIATAN) {
         printf("Jumlah kegiatan tidak valid.\n");
         return 1;
     }
-    getchar(); // Menghapus karakter newline dari input angka.
+    getchar();
 
-    // Meminta nama setiap kegiatan.
     for (int i = 0; i < jumlahKegiatan; i++) {
         printf("Kegiatan %d: ", i + 1);
 
@@ -59,7 +56,6 @@ int main(void) {
         printf("%d. [ ] %s\n", i + 1, kegiatan[i]);
     }
 
-    // Mengulang pemeriksaan sampai seluruh kegiatan selesai.
     do {
         semuaSelesai = 1;
 
@@ -86,7 +82,6 @@ int main(void) {
             }
         }
 
-        // Periksa kembali seluruh status kegiatan.
         semuaSelesai = 1;
         for (int i = 0; i < jumlahKegiatan; i++) {
             if (selesai[i] == 0) {
@@ -102,7 +97,6 @@ int main(void) {
 
     } while (!semuaSelesai);
 
-    // Menampilkan checklist akhir.
     printf("\n========================================\n");
     printf("        SEMUA KEGIATAN SELESAI!\n");
     printf("========================================\n");
